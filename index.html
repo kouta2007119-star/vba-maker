@@ -156,7 +156,10 @@ generate.addEventListener("click", async () => {
       body: JSON.stringify({ request: request.value })
     });
 
-    if (!response.ok) throw new Error("AI接続に失敗しました。");
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText);
+    }
 
     const data = await response.json();
     output.textContent = data.code;
