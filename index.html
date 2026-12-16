@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VBA Maker | AI自動プログラム生成</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Meiryo", sans-serif;
+  background: #f3f6fc;
+  color: #25324b;
+}
+header {
+  background: #172b4d;
+  color: white;
+  padding: 22px 8%;
+  font-size: 22px;
+  font-weight: bold;
+}
+header span { color: #62d6bd; }
+main {
+  max-width: 950px;
+  margin: 55px auto;
+  padding: 0 20px;
+}
+h1 { font-size: 32px; text-align: center; }
+.intro {
+  text-align: center;
+  color: #69758a;
+  margin-bottom: 35px;
+}
+.panel {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px #20305012;
+  margin-bottom: 25px;
+}
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+textarea {
+  width: 100%;
+  height: 170px;
+  padding: 16px;
+  border: 1px solid #d6deeb;
+  border-radius: 10px;
+  font-size: 15px;
+  resize: vertical;
+  font-family: inherit;
+}
+textarea:focus {
+  outline: 2px solid #62bda9;
+  border-color: #62bda9;
+}
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 14px 24px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.generate {
+  width: 100%;
+  margin-top: 18px;
+  background: #167d6a;
+  color: white;
+}
+.generate:hover { background: #106653; }
+.output {
+  background: #17243b;
+  color: #d9f4e8;
+  padding: 22px;
+  border-radius: 10px;
+  min-height: 180px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+}
+.copy {
+  background: #e6f3ef;
+  color: #167d6a;
+  margin-top: 14px;
+}
+.status {
+  text-align: center;
+  color: #69758a;
+  margin-top: 15px;
+  font-size: 13px;
+}
+footer {
+  text-align: center;
+  color: #8994a6;
+  padding: 30px;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header>VBA <span>MAKER</span></header>
+
+<main>
+  <h1>AI VBA 自動生成ツール</h1>
+  <p class="intro">
+    作りたい機能を日本語で入力するだけ。<br>
+    AIがあなたの代わりにVBAプログラムを作成します。
+  </p>
+
+  <section class="panel">
+    <label for="request">① 作りたいプログラムを入力してください</label>
+    <textarea id="request"
+      placeholder="例：ExcelのA列にある名前を読み取り、別シートに一覧表を自動作成したい。"></textarea>
+
+    <button class="generate" id="generate">
+      ✨ VBAコードを自動生成する
+    </button>
+    <p class="status" id="status">AI接続準備中</p>
+  </section>
+
+  <section class="panel">
+    <label>② 生成されたVBAプログラム</label>
+    <div class="output" id="output">ここに生成されたVBAコードが表示されます。</div>
+    <button class="copy" id="copy">コードをコピーする</button>
+  </section>
+</main>
+
+<footer>© 2026 VBA MAKER</footer>
+
+<script>
+const generate = document.getElementById("generate");
+const request = document.getElementById("request");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+
+generate.addEventListener("click", async () => {
+  if (!request.value.trim()) {
+    alert("作りたい機能を入力してください。");
+    return;
+  }
+
+  generate.disabled = true;
+  status.textContent = "AIがプログラムを作成しています...";
+
+  try {
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request: request.value })
+    });
+
+    if (!response.ok) throw new Error("AI接続に失敗しました。");
+
+    const data = await response.json();
+    output.textContent = data.code;
+    status.textContent = "生成完了！";
+  } catch (error) {
+    status.textContent =
+      "AI機能はまだ接続されていません。次の設定で完成させます。";
+  } finally {
+    generate.disabled = false;
+  }
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(output.textContent);
+    alert("コードをコピーしました！");
+  } catch {
+    alert("コピーできませんでした。");
+  }
+});
+</script>
+
+</body>
+</html>
